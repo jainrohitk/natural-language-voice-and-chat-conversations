@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure AI Chat & Audio Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Floating Theme Widget -->
+    <div class="theme-widget" id="theme-widget">
+        <button class="theme-toggle" id="theme-toggle" onclick="toggleThemeWidget()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+            </svg>
+        </button>
+        
+        <div class="theme-panel" id="theme-panel">
+            <div class="theme-header">
+                <h4>Theme</h4>
+                <button class="close-theme" onclick="toggleThemeWidget()">×</button>
+            </div>
+            
+            <div class="theme-colors">
+                <div class="color-row">
+                    <label>Primary</label>
+                    <div class="color-group">
+                        <input type="color" id="floating-primary-color" value="#667eea" onchange="updateFloatingTheme()">
+                        <input type="text" id="floating-primary-text" value="#667eea" onchange="updateFloatingThemeFromText('primary')">
+                    </div>
+                </div>
+                
+                <div class="color-row">
+                    <label>Secondary</label>
+                    <div class="color-group">
+                        <input type="color" id="floating-secondary-color" value="#764ba2" onchange="updateFloatingTheme()">
+                        <input type="text" id="floating-secondary-text" value="#764ba2" onchange="updateFloatingThemeFromText('secondary')">
+                    </div>
+                </div>
+                
+                <div class="color-row">
+                    <label>Accent</label>
+                    <div class="color-group">
+                        <input type="color" id="floating-accent-color" value="#4facfe" onchange="updateFloatingTheme()">
+                        <input type="text" id="floating-accent-text" value="#4facfe" onchange="updateFloatingThemeFromText('accent')">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="theme-presets-mini">
+                <div class="preset-row">
+                    <button class="mini-preset" onclick="applyFloatingPreset('ocean')" style="background: linear-gradient(45deg, #667eea, #764ba2);" title="Ocean"></button>
+                    <button class="mini-preset" onclick="applyFloatingPreset('sunset')" style="background: linear-gradient(45deg, #ff6b6b, #ffa726);" title="Sunset"></button>
+                    <button class="mini-preset" onclick="applyFloatingPreset('forest')" style="background: linear-gradient(45deg, #26a69a, #66bb6a);" title="Forest"></button>
+                    <button class="mini-preset" onclick="applyFloatingPreset('cyberpunk')" style="background: linear-gradient(45deg, #ff0080, #00ffff);" title="Cyberpunk"></button>
+                </div>
+                <div class="preset-row">
+                    <button class="mini-preset" onclick="applyFloatingPreset('neon')" style="background: linear-gradient(45deg, #7c4dff, #e91e63);" title="Neon"></button>
+                    <button class="mini-preset" onclick="applyFloatingPreset('aurora')" style="background: linear-gradient(45deg, #1e3c72, #2a5298);" title="Aurora"></button>
+                    <button class="mini-preset" onclick="applyFloatingPreset('galaxy')" style="background: linear-gradient(45deg, #5b247a, #1bcedf);" title="Galaxy"></button>
+                    <button class="mini-preset" onclick="applyFloatingPreset('royal')" style="background: linear-gradient(45deg, #667292, #764ba2);" title="Royal"></button>
+                </div>
+                <div class="preset-row">
+                    <button class="mini-preset" onclick="applyFloatingPreset('emerald')" style="background: linear-gradient(45deg, #11998e, #38ef7d);" title="Emerald"></button>
+                    <button class="mini-preset" onclick="applyFloatingPreset('volcano')" style="background: linear-gradient(45deg, #f2994a, #f2c94c);" title="Volcano"></button>
+                    <button class="mini-preset" onclick="applyFloatingPreset('midnight')" style="background: linear-gradient(45deg, #2c3e50, #4a6741);" title="Midnight"></button>
+                    <button class="mini-preset" onclick="applyFloatingPreset('rose')" style="background: linear-gradient(45deg, #f093fb, #f5576c);" title="Rose"></button>
+                </div>
+                <div class="preset-row">
+                    <button class="mini-preset" onclick="applyFloatingPreset('tropical')" style="background: linear-gradient(45deg, #ff9068, #fd746c);" title="Tropical"></button>
+                    <button class="mini-preset" onclick="applyFloatingPreset('arctic')" style="background: linear-gradient(45deg, #74b9ff, #0984e3);" title="Arctic"></button>
+                    <button class="mini-preset" onclick="applyFloatingPreset('golden')" style="background: linear-gradient(45deg, #f39c12, #f1c40f);" title="Golden"></button>
+                    <button class="mini-preset" onclick="applyFloatingPreset('purple')" style="background: linear-gradient(45deg, #ab47bc, #8e24aa);" title="Purple"></button>
+                </div>
+            </div>
+            
+            <div class="theme-actions-mini">
+                <button onclick="applyRandomTheme()" class="random-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7.5 18c-.83 0-1.5-.67-1.5-1.5S6.67 15 7.5 15s1.5.67 1.5 1.5S8.33 18 7.5 18zm0-9C6.67 9 6 8.33 6 7.5S6.67 6 7.5 6 9 6.67 9 7.5 8.33 9 7.5 9zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-9c-.83 0-1.5-.67-1.5-1.5S15.67 6 16.5 6 18 6.67 18 7.5 17.33 9 16.5 9z"/>
+                    </svg>
+                    Random
+                </button>
+                <button onclick="resetFloatingTheme()" class="reset-btn">Reset</button>
+                <button onclick="saveFloatingTheme()" class="save-btn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Azure AI Chat & Audio Assistant</h1>
+            <p>Configure your Azure AI Foundry connection and start chatting</p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-nav" data-active="0">
+            <button class="tab-btn active" onclick="showTab('settings')">Settings</button>
+            <button class="tab-btn" onclick="showTab('chat')">Chat</button>
+            <button class="tab-btn" onclick="showTab('audio')">Audio</button>
+            <button class="tab-btn" onclick="showTab('azure')">Azure MCP</button>
+        </nav>
+
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content active">
+            <div class="settings-panel">
+                <h2>Azure AI Foundry model configurations</h2>
+                
+                <!-- Saved Configurations Section -->
+                <div class="saved-configs-section">
+                    <h3>Saved Configurations</h3>
+                    <div class="config-selector">
+                        <select id="saved-configs-dropdown" onchange="loadSelectedConfig()">
+                            <option value="">Select a saved configuration...</option>
+                        </select>
+                        <div class="config-actions">
+                            <button type="button" id="new-config-btn" onclick="newConfiguration()" class="primary-btn">New</button>
+                            <button type="button" id="load-config-btn" onclick="loadSelectedConfig()" disabled>Load</button>
+                            <button type="button" id="delete-config-btn" onclick="deleteSelectedConfig()" disabled>Delete</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuration Form -->
+                <form id="config-form">
+                    <div class="form-group">
+                        <label for="azure-url">Azure AI Foundry Project Endpoint:</label>
+                        <input type="url" id="azure-url" name="url" required 
+                               placeholder="https://your-foundry.services.ai.azure.com/api/projects/your-project">
+                        <small class="help-text">
+                            <strong>Azure AI Foundry Project Endpoint</strong> (not OpenAI API endpoint)<br>
+                            Format: https://your-foundry.services.ai.azure.com/api/projects/your-project<br>
+                            Find this in Azure AI Foundry portal → Navigate to your project → Azure AI Foundry project endpoint
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="model-name">Model Deployment Name:</label>
+                        <input type="text" id="model-name" name="model_name" 
+                               placeholder="gpt-4o" value="gpt-4o">
+                        <small class="help-text">
+                            <strong>Model Deployment Name</strong> (not model family name)<br>
+                            Examples: gpt-4o, gpt-4o-mini, gpt-4<br>
+                            Find this in Azure AI Foundry portal → Models + Endpoints
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="system-prompt">System Prompt:</label>
+                        <textarea id="system-prompt" name="system_prompt" rows="4" 
+                                  placeholder="Enter custom system prompt for the AI agent...">You are a helpful AI assistant. Provide clear, accurate, and concise responses to user questions. Be friendly, professional, and focus on being genuinely helpful.</textarea>
+                        <small class="form-help">This prompt defines the AI agent's role and behavior.</small>
+                    </div>
+
+                    <div class="info-box">
+                        <small>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: middle; margin-right: 4px;">
+                                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/>
+                            </svg>
+                            Uses Azure CLI authentication - ensure <code>az login</code> is completed
+                        </small>
+                    </div>
+
+                    <!-- Save as Preset Section (Hidden - always saves as preset) -->
+                    <div class="preset-section" style="display: none;">
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="save-as-preset" onchange="togglePresetFields()" checked>
+                                Save as preset for easy reuse
+                            </label>
+                        </div>
+                        
+                        <div id="preset-fields" class="preset-fields" style="display: block;">
+                            <div class="form-group">
+                                <label for="config-name">Configuration ID:</label>
+                                <input type="text" id="config-name" name="config_name" 
+                                       placeholder="e.g., gpt4-production">
+                                <small>Unique identifier for this configuration</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="display-name">Display Name:</label>
+                                <input type="text" id="display-name" name="display_name" 
+                                       placeholder="e.g., GPT-4.1 Production">
+                                <small>Friendly name to display in the dropdown</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" id="test-btn" onclick="testConnection()">Test Connection</button>
+                        <button type="button" id="save-btn" onclick="saveConfiguration()" disabled>Save & Create Preset</button>
+                    </div>
+                </form>
+
+                <!-- Status Messages -->
+                <div id="status-message" class="status-message"></div>
+            </div>
+        </div>
+
+        <!-- Chat Tab -->
+        <div id="chat" class="tab-content">
+            <div class="chat-panel">
+                <div class="chat-header">
+                    <h2>Chat with <span id="chat-title-model">Azure AI Foundry</span></h2>
+                    <button id="new-conversation-btn" onclick="resetConversation()" class="secondary-btn">New Conversation</button>
+                </div>
+                
+                <div id="chat-messages" class="chat-messages">
+                    <div class="system-message">
+                        Welcome! Configure your Azure AI Foundry settings first, then start chatting.
+                    </div>
+                </div>
+
+                <div class="chat-input-container">
+                    <div class="chat-input-group">
+                        <textarea id="chat-input" placeholder="Type your message here..." rows="3"></textarea>
+                        <button id="send-btn" onclick="sendMessage()" disabled>Send</button>
+                    </div>
+                </div>
+
+                <div id="chat-status" class="chat-status"></div>
+            </div>
+        </div>
+
+        <!-- Audio Tab -->
+        <div id="audio" class="tab-content">
+            <div class="audio-panel">
+                <div class="audio-header">
+                    <h2>Voice Conversation with Azure AI</h2>
+                    <button id="audio-config-btn" onclick="showAudioConfig()" class="secondary-btn">Audio Settings</button>
+                </div>
+
+                <div class="model-info">
+                    <span class="model-label">Current Audio Model: <span id="current-audio-model">Not configured</span></span>
+                </div>
+
+                <!-- Audio Configuration Panel -->
+                <div id="audio-config-panel" class="audio-config-panel" style="display: none;">
+                    <h3>Audio Configuration</h3>
+                    <div class="audio-config-form compact">
+                        <div class="config-grid">
+                            <div class="form-group">
+                                <label for="audio-endpoint">Endpoint</label>
+                                <input type="url" id="audio-endpoint" name="audio_endpoint" 
+                                       placeholder="Uses current endpoint if empty">
+                                <small class="help-text">Azure endpoint (optional)</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="audio-model">Model</label>
+                                <select id="audio-model" name="audio_model">
+                                    <option value="gpt-realtime">GPT Realtime (Custom)</option>
+                                    <option value="gpt-4o-realtime-preview">GPT-4o Realtime Preview</option>
+                                    <option value="gpt-4o-audio-preview">GPT-4o Audio Preview</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="audio-voice">Voice</label>
+                                <select id="audio-voice" name="audio_voice">
+                                    <option value="alloy">Alloy</option>
+                                    <option value="echo">Echo</option>
+                                    <option value="fable">Fable</option>
+                                    <option value="onyx">Onyx</option>
+                                    <option value="nova">Nova</option>
+                                    <option value="shimmer">Shimmer</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="audio-language">Language</label>
+                                <select id="audio-language" name="audio_language">
+                                    <option value="auto">Auto-detect</option>
+                                    <option value="en">English</option>
+                                    <option value="es">Spanish</option>
+                                    <option value="fr">French</option>
+                                    <option value="de">German</option>
+                                    <option value="it">Italian</option>
+                                    <option value="pt">Portuguese</option>
+                                    <option value="nl">Dutch</option>
+                                    <option value="ja">Japanese</option>
+                                    <option value="ko">Korean</option>
+                                    <option value="zh">Chinese</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="button-group compact">
+                            <button type="button" id="test-audio-btn" onclick="testAudioConnection()">Test Connection</button>
+                            <button type="button" id="save-audio-btn" onclick="saveAudioConfiguration()">Save Config</button>
+                        </div>
+                        
+                        <!-- Status message area for config panel -->
+                        <div id="config-status" class="config-status"></div>
+                    </div>
+                </div>
+
+                <!-- Audio Conversation Interface -->
+                <div id="audio-conversation" class="audio-conversation">
+
+                    <!-- Network/Session Status Monitor (upper right corner) -->
+                    <div class="network-status-corner" id="network-status">
+                        <div class="network-label">Network</div>
+                        <div class="quality-bars" id="quality-bars">
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                        </div>
+                    </div>
+
+                    <!-- Audio Messages (completely hidden) -->
+                    <div id="audio-messages-wrapper" class="audio-messages-wrapper" style="display: none;">
+                        <div class="audio-messages-header">
+                            <span class="audio-messages-title">System Messages</span>
+                            <button id="toggle-audio-messages" class="toggle-btn" onclick="toggleAudioMessages()">
+                                <span id="toggle-icon">−</span>
+                            </button>
+                        </div>
+                        <div id="audio-messages" class="audio-messages minimized">
+                            <div class="system-message">
+                                Configure your audio settings first, then start your voice conversation.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="audio-controls">
+                        <div class="audio-control-group-with-status">
+                            <button id="mic-toggle" onclick="toggleMicrophone()" disabled class="mic-toggle-btn">
+                                <svg class="mic-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                                    <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                                </svg>
+                            </button>
+                            
+                            <!-- Mic Connection Status (next to mic) -->
+                            <div class="mic-status" id="connection-status">
+                                <div class="status-indicator" id="status-indicator">
+                                    <svg class="status-icon" viewBox="0 0 24 24">
+                                        <circle cx="12" cy="12" r="8" fill="currentColor"/>
+                                    </svg>
+                                    <span class="status-text" id="status-text">Disconnected</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Hidden audio element for automatic playback -->
+                        <audio id="audio-player" style="display: none;" autoplay></audio>
+                    </div>
+
+                    <div id="audio-status" class="audio-status"></div>
+                </div>
+
+                <!-- Real-time Transcription Section (separate container) -->
+                <div id="transcription-section" class="transcription-section" style="display: none;">
+                    <div class="transcription-header">
+                        <h4>Live Transcription</h4>
+                        <div class="transcription-actions">
+                            <button id="download-transcription" onclick="downloadTranscription()" class="download-btn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                                </svg>
+                                Download
+                            </button>
+                            <button id="clear-transcription" onclick="clearTranscription()" class="clear-btn">Clear</button>
+                        </div>
+                    </div>
+                    <div id="transcription-container" class="transcription-container">
+                        <div id="user-transcription" class="transcription-item user-speech">
+                            <div class="speaker-label">You:</div>
+                            <div id="user-speech-text" class="speech-text">Listening...</div>
+                        </div>
+                        <div id="ai-transcription" class="transcription-item ai-speech">
+                            <div class="speaker-label">AI Assistant:</div>
+                            <div id="ai-speech-text" class="speech-text">Ready to respond...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Azure MCP Tab -->
+        <div id="azure" class="tab-content">
+            <div class="config-section">
+                <h2>Azure Resource Management</h2>
+                <p>Manage your Azure resources using the integrated MCP client</p>
+                
+                <div class="azure-section">
+                    <h3>Resource Groups</h3>
+                    <div class="azure-controls">
+                        <button id="load-resource-groups" onclick="loadResourceGroups()" class="btn-primary">Load Resource Groups</button>
+                        <div id="resource-groups-loading" class="loading-indicator" style="display: none;">Loading...</div>
+                    </div>
+                    <div id="resource-groups-list" class="azure-resource-list"></div>
+                </div>
+                
+                <div class="azure-section">
+                    <h3>Storage Accounts</h3>
+                    <div class="azure-controls">
+                        <button id="load-storage-accounts" onclick="loadStorageAccounts()" class="btn-primary">Load Storage Accounts</button>
+                        <div id="storage-accounts-loading" class="loading-indicator" style="display: none;">Loading...</div>
+                    </div>
+                    <div id="storage-accounts-list" class="azure-resource-list"></div>
+                </div>
+                
+                <div class="azure-section">
+                    <h3>Cognitive Services</h3>
+                    <div class="azure-controls">
+                        <button id="load-cognitive-services" onclick="loadCognitiveServices()" class="btn-primary">Load Cognitive Services</button>
+                        <div id="cognitive-services-loading" class="loading-indicator" style="display: none;">Loading...</div>
+                    </div>
+                    <div id="cognitive-services-list" class="azure-resource-list"></div>
+                </div>
+                
+                <div class="azure-section">
+                    <h3>Blob Upload</h3>
+                    <div class="azure-upload-form">
+                        <div class="form-group">
+                            <label for="storage-account-select">Storage Account:</label>
+                            <select id="storage-account-select" class="form-control">
+                                <option value="">Select a storage account</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="container-name">Container Name:</label>
+                            <input type="text" id="container-name" class="form-control" placeholder="e.g., files">
+                        </div>
+                        <div class="form-group">
+                            <label for="blob-file">File:</label>
+                            <input type="file" id="blob-file" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="blob-name">Blob Name (optional):</label>
+                            <input type="text" id="blob-name" class="form-control" placeholder="Leave empty to use file name">
+                        </div>
+                        <button id="upload-blob" onclick="uploadBlob()" class="btn-primary">Upload to Azure</button>
+                        <div id="upload-status" class="status-message"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/audio_webrtc.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/azure_mcp.js') }}"></script>
+</body>
+</html>

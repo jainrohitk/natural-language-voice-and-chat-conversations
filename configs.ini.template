@@ -1,0 +1,17 @@
+# configs.ini will be automatically created to store multiple configurations
+# This file is managed by the application - do not edit manually
+
+# Example structure (automatically generated):
+# [config_gpt4_prod]
+# display_name = GPT-4 Production
+# url = https://your-foundry.cognitiveservices.azure.com/openai/deployments/gpt-4.1/chat/completions?api-version=2025-01-01-preview
+# api_key = your-api-key-here
+# model_name = gpt-4.1
+# created_date = 2025-09-12T10:30:00
+
+# [config_gpt35_dev]
+# display_name = GPT-3.5 Development
+# url = https://dev-foundry.cognitiveservices.azure.com/openai/deployments/gpt-35-turbo/chat/completions?api-version=2025-01-01-preview
+# api_key = your-dev-api-key
+# model_name = gpt-35-turbo
+# created_date = 2025-09-12T11:00:00
